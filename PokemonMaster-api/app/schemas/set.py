@@ -1,11 +1,12 @@
+
 from pydantic import BaseModel, ConfigDict
 
 
-class TCGdexModel(BaseModel):
+class TCGdexSchema(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
 
-class SetSummary(TCGdexModel):
+class SetSummary(TCGdexSchema):
     id: str
     name: str
     logo: str | None = None
@@ -13,7 +14,7 @@ class SetSummary(TCGdexModel):
     cardCount: dict | None = None
 
 
-class Set(SetSummary):
+class SetDetail(SetSummary):
     releaseDate: str | None = None
     serie: dict | None = None
     cards: list[dict] | None = None

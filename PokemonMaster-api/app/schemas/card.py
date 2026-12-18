@@ -1,32 +1,30 @@
+
 from pydantic import BaseModel, ConfigDict
 
 
-class TCGdexModel(BaseModel):
-    # Les réponses TCGdex peuvent évoluer : les champs non déclarés sont ignorés.
+class TCGdexSchema(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
 
-class CardSetRef(TCGdexModel):
+class CardSet(TCGdexSchema):
     id: str | None = None
     name: str | None = None
 
 
-class CardSummary(TCGdexModel):
+class CardSummary(TCGdexSchema):
     id: str
     name: str
     image: str | None = None
     localId: str | None = None
     rarity: str | None = None
-    set: CardSetRef | None = None
+    set: CardSet | None = None
 
 
-class Card(CardSummary):
+class CardDetail(CardSummary):
     category: str | None = None
     illustrator: str | None = None
     hp: str | int | None = None
     types: list[str] | None = None
-    evolvesFrom: str | None = None
-    description: str | None = None
     attacks: list[dict] | None = None
     abilities: list[dict] | None = None
     weaknesses: list[dict] | None = None
