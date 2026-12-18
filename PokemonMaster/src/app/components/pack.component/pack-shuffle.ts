@@ -2,22 +2,6 @@ import { Component, computed, ElementRef, input, output, signal, viewChild } fro
 import { Card } from '../card.component/card.component';
 import { TradingCard } from '../catalogue.component/catalogue';
 
-const base = '/assets/riff-28/';
-const light = {
-  inner: '7de3b5f2ac1c59a5.svg', outer: '61125a26c655ec3f.svg',
-  button: 'd22788e46a591080.svg', arrow: '6428a6706ec441c3.svg',
-};
-const dark = {
-  inner: 'e2a61384ebec9859.svg', outer: 'ccb3e761e8114c46.svg',
-  button: 'bafad381273d6eae.svg', arrow: 'ca4585b97e9ba054.svg',
-};
-const faces = [
-  { start: '#8b6cf0', end: '#5b3fd0', ink: '#ededed', assets: light },
-  { start: '#ffce1f', end: '#f5a524', ink: '#0a0a0a', assets: dark },
-  { start: '#3ddc84', end: '#9cc2ff', ink: '#0a0a0a', assets: dark },
-  { start: '#b9a6ff', end: '#8b6cf0', ink: '#0a0a0a', assets: dark },
-  { start: '#ffe27a', end: '#b9a6ff', ink: '#0a0a0a', assets: dark },
-];
 const depth = [
   { y: '0%', turn: '0deg', scale: 1, blur: '0px', tint: 0.01, opacity: 1 },
   { y: '-8%', turn: '-1.6deg', scale: 0.93, blur: '0px', tint: 0.12, opacity: 1 },
@@ -30,7 +14,9 @@ const depth = [
   selector: 'app-pack-shuffle',
   imports: [Card],
   templateUrl: './pack-shuffle.html',
+  styleUrl: './pack-shuffle.css',
 })
+
 export class PackShuffle {
   readonly cards = input.required<TradingCard[]>();
   readonly collection = output<void>();
@@ -41,7 +27,6 @@ export class PackShuffle {
   protected readonly slides = computed(() => this.cards().map((card, index) => ({
     card,
     number: `${index + 1}`.padStart(2, '0'),
-    face: faces[index % faces.length],
     pose: depth[Math.min(Math.abs(index - this.index()), depth.length - 1)],
   })));
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
@@ -49,10 +34,6 @@ export class PackShuffle {
 
   focusHeading(): void {
     this.heading().nativeElement.focus();
-  }
-
-  protected artwork(file: string): string {
-    return `url("${base}${file}")`;
   }
 
   protected select(index: number): void {
@@ -90,4 +71,11 @@ export class PackShuffle {
   protected cancelSwipe(): void {
     this.swipeStart = null;
   }
+
+  protected onDealEnd(event: AnimationEvent): void {
+  // Angular prefixes scoped keyframe names, hence endsWith
+  if (event.target === event.currentTarget && event.animationName.endsWith('riff-deal')) {
+    this.outgoing.set(-1);
+  }
+}
 }
