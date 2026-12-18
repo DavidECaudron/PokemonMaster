@@ -15,6 +15,8 @@ export interface TradingCard {
   name: string;
   image?: string;
   set: string;
+  /** TCGdex rarity name, e.g. "Common" or "Special illustration rare". Used to price the card. */
+  rarity?: string;
 }
 
 export interface CollectedCard extends TradingCard {
@@ -28,11 +30,23 @@ export const packs: Pack[] = [
   { id: 'swsh12', name: 'Silver Tempest', era: 'Sword & Shield', code: 'SWSH12', price: 300, pokemon: 'lugia', color: '#a7bbf1', dark: '#405592', paper: '#e1e7fa' },
 ];
 
-function isCard(value: unknown): value is Omit<TradingCard, 'set'> {
+function isCard(value: unknown): value is Omit<TradingCard, 'set' | 'rarity'> {
   return typeof value === 'object' && value !== null &&
     'id' in value && typeof value.id === 'string' &&
     'name' in value && typeof value.name === 'string' &&
     (!('image' in value) || typeof value.image === 'string');
+}
+
+// The set endpoint only returns brief cards, so rarity has to come from each card's own record.
+async function fetchRarity(id: string): Promise<string | undefined> {
+  const response = await fetch(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(id)}`, {
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error('Could not load the card');
+  const data: unknown = await response.json();
+  return typeof data === 'object' && data !== null && 'rarity' in data && typeof data.rarity === 'string'
+    ? data.rarity
+    : undefined;
 }
 
 export async function pullCards(pack: Pack): Promise<TradingCard[]> {
@@ -46,8 +60,13 @@ export async function pullCards(pack: Pack): Promise<TradingCard[]> {
   }
   const pool = data.cards.filter(isCard).filter(card => card.image);
   if (pool.length < 5) throw new Error('Not enough cards');
-  return Array.from({ length: 5 }, () => {
+  const picked = Array.from({ length: 5 }, () => {
     const [card] = pool.splice(Math.floor(Math.random() * pool.length), 1);
-    return { ...card, set: pack.name };
+    return card;
   });
+  return Promise.all(picked.map(async card => ({
+    ...card,
+    set: pack.name,
+    rarity: await fetchRarity(card.id),
+  })));
 }

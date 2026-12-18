@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { CollectedCard, Pack as PackData, packs, pullCards, TradingCard } from './components/catalogue.component/catalogue';
+import { cardValue } from './components/catalogue.component/rarity';
 import { Inventory } from './pages/inventory.page/inventory';
 import { Pack } from './components/pack.component/pack';
 import { PackArt } from './components/pack.component/pack-art';
@@ -74,6 +75,15 @@ export class App {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  protected sellCard(id: string): void {
+    const card = this.inventory().find(item => item.id === id);
+    if (!card) return;
+    this.balance.update(balance => balance + cardValue(card));
+    this.inventory.update(inventory => card.quantity > 1
+      ? inventory.map(item => item.id === id ? { ...item, quantity: item.quantity - 1 } : item)
+      : inventory.filter(item => item.id !== id));
   }
 
   protected showCollection(): void {

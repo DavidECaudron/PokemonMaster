@@ -65,7 +65,7 @@
       </div>
     </section>
   } @else {
-    <app-inventory [cards]="inventory()" (browse)="switchView('shop')" />
+    <app-inventory [cards]="inventory()" (browse)="switchView('shop')" (sold)="sellCard($event)" />
   }
 </main>
 
