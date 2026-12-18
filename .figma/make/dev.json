@@ -1,0 +1,4 @@
+{
+  "installOn": ["PokemonMaster/package.json", "PokemonMaster/package-lock.json"],
+  "restartOn": ["PokemonMaster/angular.json"]
+}

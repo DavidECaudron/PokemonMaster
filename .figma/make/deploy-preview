@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+# Disable Angular's local disk cache (including cache purges) for this build.
+(cd PokemonMaster && CI=true npm run build -- --configuration production --output-path dist/make-deploy-preview)
+exec figma make deploy-preview --build-dir PokemonMaster/dist/make-deploy-preview/browser
