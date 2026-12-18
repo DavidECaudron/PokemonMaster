@@ -1,12 +1,83 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { CollectedCard, Pack as PackData, packs, pullCards, TradingCard } from './components/catalogue.component/catalogue';
+import { Inventory } from './pages/inventory.page/inventory';
+import { Pack } from './components/pack.component/pack';
+import { PackArt } from './components/pack.component/pack-art';
+import { PackShuffle } from './components/pack.component/pack-shuffle';
+import { ShopIcon } from './shop-icon';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [DecimalPipe, Inventory, Pack, PackArt, PackShuffle, ShopIcon],
   selector: 'app-root',
-  styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('PokemonMaster');
+  protected readonly featured = packs[0];
+  protected readonly balance = signal(2500);
+  protected readonly inventory = signal<CollectedCard[]>([]);
+  protected readonly view = signal<'shop' | 'inventory'>('shop');
+  protected readonly filters = ['All packs', 'Scarlet & Violet', 'Sword & Shield'] as const;
+  protected readonly filter = signal<(typeof this.filters)[number]>('All packs');
+  protected readonly visiblePacks = computed(() =>
+    packs.filter(pack => this.filter() === 'All packs' || pack.era === this.filter()),
+  );
+  protected readonly selected = signal<PackData | null>(null);
+  protected readonly drawn = signal<TradingCard[]>([]);
+  protected readonly busy = signal(false);
+  protected readonly error = signal('');
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('opening');
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  private readonly shuffle = viewChild(PackShuffle);
+  private readonly injector = inject(Injector);
+
+  protected switchView(view: 'shop' | 'inventory'): void {
+    if (view === this.view()) return;
+    this.view.set(view);
+    this.main().nativeElement.focus();
+  }
+
+  protected selectPack(pack: PackData): void {
+    this.selected.set(pack);
+    this.drawn.set([]);
+    this.error.set('');
+    this.dialog().nativeElement.showModal();
+  }
+
+  protected closeOpening(): void {
+    if (!this.busy()) this.dialog().nativeElement.close();
+  }
+
+  protected cancelOpening(event: Event): void {
+    if (this.busy()) event.preventDefault();
+  }
+
+  protected async openPack(): Promise<void> {
+    const pack = this.selected();
+    if (!pack || this.busy() || this.drawn().length || this.balance() < pack.price) return;
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const cards = await pullCards(pack);
+      this.balance.update(balance => balance - pack.price);
+      this.inventory.update(inventory => {
+        const updated = new Map(inventory.map(card => [card.id, card]));
+        for (const card of cards) {
+          updated.set(card.id, { ...card, quantity: (updated.get(card.id)?.quantity ?? 0) + 1 });
+        }
+        return [...updated.values()];
+      });
+      this.drawn.set(cards);
+      afterNextRender(() => this.shuffle()?.focusHeading(), { injector: this.injector });
+    } catch {
+      this.error.set('Could not load cards from TCGdex. No credits were spent. Try again.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected showCollection(): void {
+    this.closeOpening();
+    this.switchView('inventory');
+  }
 }

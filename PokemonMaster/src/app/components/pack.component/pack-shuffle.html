@@ -1,0 +1,64 @@
+<section class="relative isolate min-h-dvh overflow-hidden bg-[#0a0a0a] text-[#ededed] [font-family:'Inter:Regular',sans-serif]"
+  aria-labelledby="shuffle-title" aria-roledescription="carousel" (keydown)="onKey($event)">
+  <div aria-hidden="true" class="pointer-events-none absolute top-[13.54%] left-[max(-140px,calc(50%-430px))] -z-10 aspect-square w-[min(84vw,480px)] bg-contain bg-no-repeat motion-safe:animate-[riff-violet_8s_linear_infinite]"
+    [style.backgroundImage]="artwork('bbe75e1160b26d9e.svg')"></div>
+  <div aria-hidden="true" class="pointer-events-none absolute top-[61.46%] right-[max(-140px,calc(50%-460px))] -z-10 aspect-square w-[min(84vw,480px)] bg-contain bg-no-repeat motion-safe:animate-[riff-gold_8s_linear_infinite]"
+    [style.backgroundImage]="artwork('cc46cceea0aec137.svg')"></div>
+  <header class="relative mx-auto max-w-5xl px-[clamp(20px,6.67vw,48px)] pt-[clamp(24px,5.83dvh,60px)]">
+    <p class="text-[15px] leading-[normal] font-medium tracking-[.24em] text-[#949494] [font-family:'Inter:Medium',sans-serif]">RIFF 28</p>
+    <h2 id="shuffle-title" #heading tabindex="-1" class="mt-1.5 text-[34px] leading-[normal] font-medium tracking-[-.02em] [font-family:'Inter:Medium',sans-serif]">Card shuffle</h2>
+  </header>
+
+  <p class="sr-only" role="status" aria-atomic="true">Card {{ index() + 1 }} of {{ cards().length }}: {{ activeCard().name }}. All cards have been added to your collection.</p>
+
+  <div class="mx-auto mt-[max(68px,calc(30.52dvh-126px))] w-[min(78vw,max(232px,38dvh),384px)] min-[520px]:w-[min(66.67vw,max(232px,38dvh),384px)]">
+    <div class="relative aspect-[4/5] touch-pan-y select-none [container-type:inline-size]" (pointerdown)="startSwipe($event)" (pointerup)="endSwipe($event)" (pointercancel)="cancelSwipe()">
+      @for (slide of slides(); track slide.card.id; let i = $index) {
+        <article [attr.aria-hidden]="i !== index() ? 'true' : null"
+          [class.invisible]="i < index() && i !== outgoing()"
+          [class]="i === outgoing() ? 'motion-reduce:hidden motion-safe:animate-[riff-deal_760ms_both]' : ''"
+          class="pointer-events-none absolute inset-0 overflow-hidden rounded-[7.78%/6.22%] border border-[#ededed24] motion-safe:transition-[transform,filter,opacity] motion-safe:duration-[760ms] motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+          [style.zIndex]="i === outgoing() ? 12 : (i === index() ? 10 : 5 - i)"
+          [style.transform]="i === outgoing() ? null : 'translateY(' + slide.pose.y + ') rotate(' + slide.pose.turn + ') scale(' + slide.pose.scale + ')'"
+          [style.filter]="'blur(' + (i === outgoing() ? '0px' : slide.pose.blur) + ')'"
+          [style.opacity]="i === outgoing() ? 1 : (i === index() ? 1 : slide.pose.opacity)"
+          [style.color]="slide.face.ink"
+          [style.backgroundImage]="'linear-gradient(144.18247431703347deg, ' + slide.face.start + ' 2.4167%, ' + slide.face.end + ' 97.583%)'">
+          <div aria-hidden="true" class="absolute top-[39.78%] left-[44.17%] aspect-square w-[55.56%] bg-contain bg-no-repeat" [style.backgroundImage]="artwork(slide.face.assets.inner)"></div>
+          <div aria-hidden="true" class="absolute top-[28.67%] left-[30.28%] aspect-square w-[83.33%] bg-contain bg-no-repeat" [style.backgroundImage]="artwork(slide.face.assets.outer)"></div>
+          <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[48%] bg-linear-to-b from-[#ededed4d] to-transparent"></div>
+          <p class="absolute top-[4.22%] left-[6.94%] text-[29.17cqw] leading-[normal] font-light tracking-[-.06em] [font-family:'Inter:Light',sans-serif]">{{ slide.number }}</p>
+          <p class="absolute top-[6%] right-[8.06%] grid h-[7.11%] min-h-6 w-[27.78%] place-items-center rounded-full border border-current/40 bg-current/0 text-[max(14px,4.44cqw)] leading-[normal] font-medium [font-family:'Inter:Medium',sans-serif]"
+            [style.backgroundColor]="slide.face.ink + '29'">Pull</p>
+          <app-card class="absolute top-[22%] right-[12%] block w-[38%] rotate-[5deg] drop-shadow-[0_8px_20px_#0a0a0a60]" [card]="slide.card" [artworkOnly]="true" />
+          <div class="absolute right-[8%] bottom-[8.5%] left-[7.5%]">
+            <h3 class="pe-2 text-[clamp(26px,14.44cqw,56px)] leading-[1.05] font-medium tracking-[-.03em] [overflow-wrap:anywhere] [font-family:'Inter:Medium',sans-serif]">{{ slide.card.name }}</h3>
+            <p class="mt-[1.4cqw] min-h-[5.5cqw] max-w-[82%] text-[max(14px,5.56cqw)] leading-[1.16] break-words">{{ slide.card.set }}</p>
+          </div>
+          <div aria-hidden="true" class="absolute top-[82.44%] left-[81.94%] grid aspect-square w-[10.56%] place-items-center bg-contain bg-no-repeat" [style.backgroundImage]="artwork(slide.face.assets.button)">
+            <span class="block aspect-[29/25] w-[38.16%] bg-contain bg-no-repeat" [style.backgroundImage]="artwork(slide.face.assets.arrow)"></span>
+          </div>
+          <div aria-hidden="true" class="absolute inset-0 bg-black motion-safe:transition-opacity motion-safe:duration-[760ms]" [style.opacity]="i === outgoing() ? 0.01 : slide.pose.tint"></div>
+          @if (i === outgoing()) {
+            <div aria-hidden="true" class="absolute top-[67.7%] left-[43.33%] aspect-square w-[13.33%] bg-contain bg-center bg-no-repeat motion-reduce:hidden"
+              [style.backgroundImage]="artwork('dbcf267399250865.svg')"></div>
+          }
+        </article>
+      }
+      <button type="button" (click)="advance()" [attr.aria-label]="last() ? 'View collection' : 'Next card'"
+        class="absolute top-[86.67%] left-[87.22%] z-20 size-[max(44px,10.56cqw)] -translate-1/2 rounded-full hover:bg-white/20 focus-visible:outline-[#fff]"></button>
+    </div>
+    <nav aria-label="Cards in this pack" class="relative z-20 mt-[clamp(18px,4.8dvh,49px)] flex justify-center">
+      @for (card of cards(); track card.id; let i = $index) {
+        <button type="button" (click)="select(i)" [attr.aria-current]="i === index() ? 'true' : null"
+          [attr.aria-label]="'Show card ' + (i + 1)"
+          class="group grid size-11 place-items-center rounded-full focus-visible:outline-[#fff]">
+          <span aria-hidden="true" class="size-[13px] rounded-full bg-[#ededed4d] group-hover:bg-[#ededed99] group-aria-[current=true]:bg-[#ededed] motion-safe:transition-colors motion-safe:duration-300"></span>
+        </button>
+      }
+    </nav>
+    <div class="flex justify-center pb-5">
+      <button type="button" (click)="collection.emit()" class="min-h-11 rounded-md px-3 text-sm text-[#ededed] underline underline-offset-4 hover:text-white focus-visible:outline-[#fff]">View collection</button>
+    </div>
+  </div>
+</section>

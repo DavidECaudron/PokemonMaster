@@ -1,3 +1,63 @@
-/* You can add global styles to this file, and also import other style files */
-
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
+
+@font-face {
+  font-family: 'Inter:Light';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Medium';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Regular';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@keyframes riff-violet {
+  0% { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); translate: 0px 0px; }
+  50% { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); translate: 120px 80px; }
+  100% { translate: 0px 0px; }
+}
+@keyframes riff-gold {
+  0% { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); translate: 0px 0px; }
+  50% { animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); translate: -140px -100px; }
+  100% { translate: 0px 0px; }
+}
+/* The riff's 180ms wind-up and 580ms throw, played once per user gesture. */
+@keyframes riff-deal {
+  0% { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  23.68% { transform: translate(-4.72%, -3.11%) rotate(-3deg) scale(1.05); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+  84.21% { opacity: 1; }
+  100% { transform: translate(144.44%, 6.67%) rotate(-20deg) scale(0.98); opacity: 0; }
+}
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-[#f8f2e7] font-sans text-[#26211e];
+  }
+  app-root {
+    @apply flex min-h-dvh flex-col;
+  }
+  button:not(:disabled) {
+    @apply cursor-pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #254495;
+    outline-offset: 3px;
+  }
+}

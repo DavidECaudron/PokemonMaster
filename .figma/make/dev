@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")/../../PokemonMaster"
+exec ./node_modules/.bin/ng serve --host 0.0.0.0 --port "$PORT"
