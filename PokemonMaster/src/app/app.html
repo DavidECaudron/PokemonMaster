@@ -10,6 +10,9 @@
     </nav>
     <div role="status" class="flex min-h-10 items-center gap-1.5 rounded-full border border-[#e4c677] bg-[#fff0c6] px-3 text-sm font-extrabold text-[#50391b]">
       <app-shop-icon name="coin" /> {{ balance() | number }} <span class="sr-only">virtual credits</span>
+      <button type="button" (click)="addCredits(500)" class="ml-2 text-xs px-2 py-0.5 rounded-full bg-[#26211e] text-white shadow-[1px_1px_0_#1f1a16] hover:bg-[#47352b]">
+        +500
+      </button>
     </div>
   </div>
 </header>

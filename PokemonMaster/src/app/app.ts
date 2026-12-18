@@ -53,6 +53,10 @@ export class App {
     if (this.busy()) event.preventDefault();
   }
 
+  protected addCredits(amount: number): void {
+    this.balance.update(currentBalance => currentBalance + amount);
+  }
+
   protected async openPack(): Promise<void> {
     const pack = this.selected();
     if (!pack || this.busy() || this.drawn().length || this.balance() < pack.price) return;
