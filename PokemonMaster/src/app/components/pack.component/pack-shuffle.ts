@@ -5,9 +5,9 @@ import { TradingCard } from '../catalogue.component/catalogue';
 const depth = [
   { y: '0%', turn: '0deg', scale: 1, blur: '0px', tint: 0.01, opacity: 1 },
   { y: '-8%', turn: '-1.6deg', scale: 0.93, blur: '0px', tint: 0.12, opacity: 1 },
-  { y: '-14.67%', turn: '2.2deg', scale: 0.86, blur: '1.5px', tint: 0.24, opacity: 1 },
-  { y: '-20.89%', turn: '-2.4deg', scale: 0.79, blur: '3px', tint: 0.36, opacity: 1 },
-  { y: '-26.67%', turn: '2.8deg', scale: 0.72, blur: '5px', tint: 0.5, opacity: 0.55 },
+  { y: '-14.67%', turn: '1.8deg', scale: 0.86, blur: '1.5px', tint: 0.24, opacity: 1 },
+  { y: '-20.89%', turn: '-2deg', scale: 0.79, blur: '3px', tint: 0.36, opacity: 1 },
+  { y: '-26.67%', turn: '2.2deg', scale: 0.72, blur: '5px', tint: 0.5, opacity: 0.55 },
 ];
 
 @Component({
