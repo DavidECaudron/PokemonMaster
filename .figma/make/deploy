@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Disable Angular's local disk cache (including cache purges) for this build.
+(cd PokemonMaster && CI=true npm run build -- --configuration production --output-path dist/make-deploy)
+build_dir=PokemonMaster/dist/make-deploy/browser
+if [[ ! -f "$build_dir/index.html" ]]; then
+  echo "Expected Angular production entrypoint at $build_dir/index.html" >&2
+  exit 1
+fi
+exec figma make deploy --build-dir "$build_dir"

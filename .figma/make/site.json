@@ -1,0 +1,10 @@
+{
+  "description": "Serves the repository’s existing app and assets at the root URL, helping teams verify a live preview and identify deployment blockers.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
